@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍔 Big Mac Index | Индекс бигмака</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(145deg, #fdf3e7 0%, #f5e6d3 100%);
+            min-height: 100vh;
+            color: #2d2d2d;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        
+        .header h1 {
+            font-size: 4em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #d44e2d, #f9a826);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            letter-spacing: -0.02em;
+        }
+        
+        .burger-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #6b4f3c;
+            font-size: 1.1em;
+            max-width: 600px;
+            margin: 0 auto;
+            font-style: italic;
+        }
+        
+        /* Stats cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card {
+            background: #ffffff;
+            border-radius: 30px;
+            padding: 25px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+            border: 1px solid rgba(232, 184, 120, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 40px rgba(212, 78, 45, 0.15);
+        }
+        
+        .country-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .country-flag {
+            font-size: 2.5em;
+        }
+        
+        .country-name {
+            font-size: 1.4em;
+            font-weight: 600;
+            color: #2d2d2d;
+        }
+        
+        .price {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: #d44e2d;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: baseline;
+            gap: 5px;
+        }
+        
+        .price small {
+            font-size: 0.5em;
+            font-weight: 400;
+            color: #8b7a6a;
+        }
+        
+        .usd-price {
+            background: #f8f0e8;
+            padding: 12px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            color: #4a3a2c;
+        }
+        
+        .index-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-top: 1px dashed #e8b878;
+            border-bottom: 1px dashed #e8b878;
+            margin: 15px 0;
+        }
+        
+        .overvalued {
+            color: #e63946;
+            font-weight: 600;
+        }
+        
+        .undervalued {
+            color: #2a9d8f;
+            font-weight: 600;
+        }
+        
+        .fair {
+            color: #e9c46a;
+            font-weight: 600;
+        }
+        
+        /* Reference card */
+        .reference-card {
+            background: #ffffff;
+            border-radius: 30px;
+            padding: 25px;
+            margin-bottom: 40px;
+            border: 2px solid #d44e2d;
+            box-shadow: 0 10px 0 #d44e2d;
+        }
+        
+        .reference-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .us-flag {
+            font-size: 3em;
+        }
+        
+        .reference-title {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #2d2d2d;
+        }
+        
+        .base-price {
+            font-size: 2.2em;
+            color: #d44e2d;
+            font-weight: 700;
+        }
+        
+        /* Chart */
+        .chart-section {
+            background: #ffffff;
+            border-radius: 30px;
+            padding: 30px;
+            margin-top: 40px;
+        }
+        
+        .chart-title {
+            font-size: 1.8em;
+            margin-bottom: 25px;
+            color: #2d2d2d;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+        
+        .chart-row {
+            display: grid;
+            grid-template-columns: 100px 1fr 100px;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .chart-country {
+            font-weight: 600;
+            color: #4a3a2c;
+        }
+        
+        .chart-bar-container {
+            height: 40px;
+            background: #f0e4d8;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .chart-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #f9a826, #d44e2d);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 15px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        
+        .chart-value {
+            font-weight: 600;
+            color: #2d2d2d;
+            text-align: right;
+        }
+        
+        /* Footer */
+        .footer {
+            margin-top: 50px;
+            text-align: center;
+            color: #8b7a6a;
+            font-size: 0.9em;
+            padding-top: 30px;
+            border-top: 1px solid #e8b878;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2.5em; }
+            .chart-row { grid-template-columns: 80px 1fr 80px; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="burger-icon">🍔</div>
+            <h1>BIG MAC INDEX</h1>
+            <div class="subtitle">The Economist · Индекс бигмака — паритет покупательной способности</div>
+        </div>
+        
+        <!-- Базавая цена (США) -->
+        <div class="reference-card">
+            <div class="reference-header">
+                <span class="us-flag">🇺🇸</span>
+                <div>
+                    <div class="reference-title">Базовый уровень · США</div>
+                    <div class="base-price" id="usPrice">$5.69</div>
+                </div>
+            </div>
+            <p style="color: #6b4f3c;">Цена бигмака в США — референтное значение для сравнения валют</p>
+        </div>
+        
+        <!-- Карточки стран -->
+        <div class="stats-grid" id="countriesGrid"></div>
+        
+        <!-- График переоцененности валют -->
+        <div class="chart-section">
+            <div class="chart-title">
+                <span>📊</span> Переоцененность / недооцененность валют к доллару США
+            </div>
+            <div class="chart-grid" id="valuationChart"></div>
+        </div>
+        
+        <div class="footer">
+            <p>© Big Mac Index · Данные The Economist, 2026</p>
+            <p style="margin-top: 10px; font-size: 0.85em;">Основано на паритете покупательной способности (PPP)</p>
+        </div>
+    </div>
+    
+    <script>
+        // Данные по странам (цены в местной валюте и долларах)
+        const countries = [
+            { name: "США", flag: "🇺🇸", currency: "USD", priceLocal: 5.69, priceUSD: 5.69, fx: 1.00 },
+            { name: "Великобритания", flag: "🇬🇧", currency: "GBP", priceLocal: 4.29, priceUSD: 5.45, fx: 1.27 },
+            { name: "Еврозона", flag: "🇪🇺", currency: "EUR", priceLocal: 5.15, priceUSD: 5.58, fx: 1.08 },
+            { name: "Швейцария", flag: "🇨🇭", currency: "CHF", priceLocal: 6.50, priceUSD: 7.41, fx: 1.14 },
+            { name: "Канада", flag: "🇨🇦", currency: "CAD", priceLocal: 7.45, priceUSD: 5.49, fx: 1.36 },
+            { name: "Австралия", flag: "🇦🇺", currency: "AUD", priceLocal: 7.95, priceUSD: 5.24, fx: 1.52 },
+            { name: "Япония", flag: "🇯🇵", currency: "JPY", priceLocal: 480, priceUSD: 3.20, fx: 150 },
+            { name: "Китай", flag: "🇨🇳", currency: "CNY", priceLocal: 27.5, priceUSD: 3.82, fx: 7.20 },
+            { name: "Россия", flag: "🇷🇺", currency: "RUB", priceLocal: 165, priceUSD: 1.83, fx: 90 },
+            { name: "Бразилия", flag: "🇧🇷", currency: "BRL", priceLocal: 24.5, priceUSD: 4.75, fx: 5.16 },
+            { name: "Мексика", flag: "🇲🇽", currency: "MXN", priceLocal: 79, priceUSD: 4.35, fx: 18.15 },
+            { name: "Турция", flag: "🇹🇷", currency: "TRY", priceLocal: 145, priceUSD: 4.23, fx: 34.3 },
+            { name: "ЮАР", flag: "🇿🇦", currency: "ZAR", priceLocal: 55, priceUSD: 3.01, fx: 18.25 },
+            { name: "Индия", flag: "🇮🇳", currency: "INR", priceLocal: 255, priceUSD: 3.06, fx: 83.5 },
+            { name: "Швеция", flag: "🇸🇪", currency: "SEK", priceLocal: 59, priceUSD: 5.67, fx: 10.4 },
+            { name: "Норвегия", flag: "🇳🇴", currency: "NOK", priceLocal: 62, priceUSD: 5.87, fx: 10.55 },
+            { name: "Южная Корея", flag: "🇰🇷", currency: "KRW", priceLocal: 6900, priceUSD: 5.10, fx: 1350 },
+            { name: "Польша", flag: "🇵🇱", currency: "PLN", priceLocal: 15.5, priceUSD: 3.82, fx: 4.05 }
+        ];
+        
+        // Базовая цена в США
+        const usPrice = 5.69;
+        
+        // Форматирование валют
+        function formatPrice(price, currency) {
+            if (currency === 'JPY') return `¥${price}`;
+            if (currency === 'CNY') return `¥${price}`;
+            if (currency === 'KRW') return `₩${price}`;
+            if (currency === 'GBP') return `£${price}`;
+            if (currency === 'EUR') return `€${price}`;
+            if (currency === 'RUB') return `₽${price}`;
+            if (currency === 'TRY') return `₺${price}`;
+            if (currency === 'ZAR') return `R${price}`;
+            if (currency === 'INR') return `₹${price}`;
+            if (currency === 'SEK' || currency === 'NOK') return `${price} kr`;
+            if (currency === 'PLN') return `${price} zł`;
+            return `$${price}`;
+        }
+        
+        // Расчет переоцененности
+        function calculateValuation(priceUSD) {
+            const diff = ((priceUSD - usPrice) / usPrice) * 100;
+            return diff;
+        }
+        
+        // Рендер карточек
+        function renderCards() {
+            const grid = document.getElementById('countriesGrid');
+            grid.innerHTML = '';
+            
+            // Сортируем по цене в долларах
+            const sorted = [...countries].sort((a, b) => b.priceUSD - a.priceUSD);
+            
+            sorted.forEach(country => {
+                if (country.name === 'США') return; // США уже в референсе
+                
+                const valuation = calculateValuation(country.priceUSD);
+                const valuationClass = valuation > 5 ? 'overvalued' : valuation < -5 ? 'undervalued' : 'fair';
+                const valuationText = valuation > 5 ? `Переоценена на ${valuation.toFixed(1)}%` : 
+                                     valuation < -5 ? `Недооценена на ${Math.abs(valuation).toFixed(1)}%` : 
+                                     'Около справедливой стоимости';
+                
+                const card = document.createElement('div');
+                card.className = 'stat-card';
+                card.innerHTML = `
+                    <div class="country-header">
+                        <span class="country-flag">${country.flag}</span>
+                        <span class="country-name">${country.name}</span>
+                    </div>
+                    <div class="price">
+                        ${formatPrice(country.priceLocal, country.currency)}
+                        <small>${country.currency}</small>
+                    </div>
+                    <div class="usd-price">💰 $${country.priceUSD.toFixed(2)} USD</div>
+                    <div class="index-indicator">
+                        <span>Курс: ${country.fx} ${country.currency}/USD</span>
+                        <span class="${valuationClass}">${valuationText}</span>
+                    </div>
+                    <div style="font-size: 0.9em; color: #6b4f3c;">
+                        Индекс бигмака: ${(country.priceUSD / usPrice * 100).toFixed(1)}% от цены США
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+        
+        // Рендер графика
+        function renderChart() {
+            const chart = document.getElementById('valuationChart');
+            chart.innerHTML = '';
+            
+            // Рассчитываем и сортируем по отклонению
+            const valuations = countries
+                .map(c => ({
+                    ...c,
+                    valuation: calculateValuation(c.priceUSD)
+                }))
+                .filter(c => c.name !== 'США') // Убираем США из графика
+                .sort((a, b) => b.valuation - a.valuation);
+            
+            valuations.forEach(c => {
+                const barWidth = Math.min(100, Math.abs(c.valuation) * 2); // Максимум 100%
+                const barColor = c.valuation > 0 ? '#e63946' : '#2a9d8f';
+                
+                const row = document.createElement('div');
+                row.className = 'chart-row';
+                row.innerHTML = `
+                    <div class="chart-country">${c.flag} ${c.name}</div>
+                    <div class="chart-bar-container">
+                        <div class="chart-bar" style="width: ${barWidth}%; background: ${barColor}; justify-content: ${c.valuation > 0 ? 'flex-start' : 'flex-end'}; padding-left: ${c.valuation > 0 ? '15px' : '0'}; padding-right: ${c.valuation < 0 ? '15px' : '0'};">
+                            ${c.valuation > 0 ? '+' : ''}${c.valuation.toFixed(1)}%
+                        </div>
+                    </div>
+                    <div class="chart-value">$${c.priceUSD.toFixed(2)}</div>
+                `;
+                chart.appendChild(row);
+            });
+        }
+        
+        // Инициализация
+        renderCards();
+        renderChart();
+    </script>
+</body>
+</html>
